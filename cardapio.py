@@ -205,4 +205,4 @@ def gerenciar_cardapio(cardapio):
         elif opcao == 4:
             excluir_item_cardapio(cardapio)
         elif opcao == 0:
-            breakS
+            break
