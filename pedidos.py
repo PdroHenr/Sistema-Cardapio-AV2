@@ -50,27 +50,25 @@ def _escolher_acompanhamentos(acompanhamentos_dia):
     return selecionados
 
 
-def _escolher_bebidas(lista_bebidas, titulo):
-    """Permite selecionar uma ou mais bebidas de uma lista fixa."""
-    escolhidas = []
+def _escolher_bebidas(lista_bebidas, titulo, opcao_zero):
+    """Permite escolher até 1 bebida de uma lista fixa."""
     if not lista_bebidas:
-        return escolhidas
+        return []
 
-    while True:
-        limpar_linha()
-        print(f"ESCOLHA DE {titulo.upper()}")
-        limpar_linha()
-        for idx, item in enumerate(lista_bebidas, start=1):
-            print(f"  {idx} - {item}")
-        print("  0 - Concluir seleção")
+    limpar_linha()
+    print(f"ESCOLHA DE {titulo.upper()} (máx. 1)")
+    limpar_linha()
+    for idx, item in enumerate(lista_bebidas, start=1):
+        print(f"  {idx} - {item}")
+    print(f"  0 - {opcao_zero}")
 
-        opcao = ler_opcao_numerica("Opção: ", 0, len(lista_bebidas))
-        if opcao == 0:
-            break
-        escolhidas.append(lista_bebidas[opcao - 1])
-        print(f"-> Adicionado: {lista_bebidas[opcao - 1]}")
+    opcao = ler_opcao_numerica("Opção: ", 0, len(lista_bebidas))
+    if opcao == 0:
+        return []
 
-    return escolhidas
+    escolhida = lista_bebidas[opcao - 1]
+    print(f"-> Adicionado: {escolhida}")
+    return [escolhida]
 
 
 def registrar_pedido(pedidos, cardapio, modalidade):
@@ -89,8 +87,8 @@ def registrar_pedido(pedidos, cardapio, modalidade):
 
     proteinas = _escolher_proteinas(cardapio["proteinas"])
     acompanhamentos = _escolher_acompanhamentos(cardapio["acompanhamentos"])
-    sucos = _escolher_bebidas(cardapio["sucos"], "Sucos")
-    refrigerantes = _escolher_bebidas(cardapio["refrigerantes"], "Refrigerantes")
+    sucos = _escolher_bebidas(cardapio["sucos"], "Sucos", "Sem suco")
+    refrigerantes = _escolher_bebidas(cardapio["refrigerantes"], "Refrigerantes", "Sem refrigerante")
 
     limpar_linha()
     observacao = input("Observação do pedido (ou ENTER para nenhuma): ").strip()
