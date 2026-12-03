@@ -1,5 +1,6 @@
 from auth import ler_opcao_numerica, limpar_linha, pausar, verificar_senha_admin
 from cardapio import criar_cardapio_inicial, gerenciar_cardapio
+from cores import AMARELO, CIANO, NEGRITO, VERDE, estilizar
 from pedidos import (
     exibir_resumo_dia,
     gerenciar_pedidos,
@@ -12,12 +13,12 @@ def _menu_administrativo(cardapio, pedidos):
     """Submenu protegido por senha administrativa (12345)."""
     while True:
         limpar_linha()
-        print("ÁREA ADMINISTRATIVA — CASA SERTANEJA")
+        print(estilizar("ÁREA ADMINISTRATIVA — CASA SERTANEJA", AMARELO, NEGRITO))
         limpar_linha()
-        print("1 - Gerenciar cardápio do dia (CRUD)")
-        print("2 - Gerenciar pedidos / comandas (CRUD)")
-        print("3 - Ver resumo do dia")
-        print("0 - Voltar ao menu principal")
+        print(f"{estilizar('1', CIANO)} - Gerenciar cardápio do dia (CRUD)")
+        print(f"{estilizar('2', CIANO)} - Gerenciar pedidos / comandas (CRUD)")
+        print(f"{estilizar('3', CIANO)} - Ver resumo do dia")
+        print(f"{estilizar('0', CIANO)} - Voltar ao menu principal")
 
         opcao = ler_opcao_numerica("Escolha uma opção: ", 0, 3)
         if opcao == 1:
@@ -36,14 +37,14 @@ def main():
 
     while True:
         limpar_linha()
-        print("     RESTAURANTE CASA SERTANEJA — TERMINAL")
+        print(estilizar("     RESTAURANTE CASA SERTANEJA — TERMINAL", AMARELO, NEGRITO))
         limpar_linha()
-        print("1 - Novo pedido: Comer Aqui")
-        print("2 - Novo pedido: Retirada")
-        print("3 - Novo pedido: Entrega")
-        print("4 - Reimprimir última comanda")
-        print("5 - Área administrativa (senha)")
-        print("0 - Sair do sistema")
+        print(f"{estilizar('1', CIANO)} - Novo pedido: Comer Aqui")
+        print(f"{estilizar('2', CIANO)} - Novo pedido: Retirada")
+        print(f"{estilizar('3', CIANO)} - Novo pedido: Entrega")
+        print(f"{estilizar('4', CIANO)} - Reimprimir última comanda")
+        print(f"{estilizar('5', CIANO)} - Área administrativa (senha)")
+        print(f"{estilizar('0', CIANO)} - Sair do sistema")
 
         opcao = ler_opcao_numerica("Escolha uma opção: ", 0, 5)
 
@@ -62,7 +63,7 @@ def main():
                 pausar()
         elif opcao == 0:
             limpar_linha()
-            print("Encerrando o sistema Casa Sertaneja. Até logo!")
+            print(estilizar("Encerrando o sistema Casa Sertaneja. Até logo!", VERDE, NEGRITO))
             limpar_linha()
             break
 
