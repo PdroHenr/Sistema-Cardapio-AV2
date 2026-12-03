@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from auth import ler_opcao_numerica, ler_texto_obrigatorio, limpar_linha, pausar
 from cardapio import CATEGORIAS_ACOMPANHAMENTO
 from comanda import imprimir_comanda
@@ -94,8 +96,11 @@ def registrar_pedido(pedidos, cardapio, modalidade):
     observacao = input("Observação do pedido (ou ENTER para nenhuma): ").strip()
 
     numero_pedido = 1 if not pedidos else pedidos[-1]["numero"] + 1
+    data_hora_atual = datetime.now().strftime("%d/%m/%Y às %H:%M")
+
     novo_pedido = {
         "numero": numero_pedido,
+        "data_hora": data_hora_atual,
         "modalidade": modalidade,
         "cliente": cliente,
         "detalhe_local": detalhe_local,
