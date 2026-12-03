@@ -3,28 +3,30 @@ from datetime import datetime
 from auth import ler_opcao_numerica, ler_texto_obrigatorio, limpar_linha, pausar
 from cardapio import CATEGORIAS_ACOMPANHAMENTO
 from comanda import imprimir_comanda
+from cores import AMARELO, CIANO, NEGRITO, VERDE, VERMELHO, estilizar
 
 
 def _escolher_proteinas(lista_proteinas):
     """Permite escolher até 2 proteínas do cardápio do dia."""
     escolhidas = []
     if not lista_proteinas:
-        print("\nNenhuma proteína disponível no cardápio hoje.")
+        print(estilizar("\nNenhuma proteína disponível no cardápio hoje.", VERMELHO))
         return escolhidas
 
     for passo in range(1, 3):
         limpar_linha()
-        print(f"ESCOLHA DE PROTEÍNA ({passo}/2)")
+        print(estilizar(f"ESCOLHA DE PROTEÍNA ({passo}/2)", AMARELO, NEGRITO))
         limpar_linha()
         for idx, item in enumerate(lista_proteinas, start=1):
-            print(f"  {idx} - {item}")
-        print("  0 - Não quero mais proteína" if passo == 2 else "  0 - Sem proteína")
+            print(f"  {estilizar(str(idx), CIANO)} - {item}")
+        zero_texto = "Não quero mais proteína" if passo == 2 else "Sem proteína"
+        print(f"  {estilizar('0', CIANO)} - {zero_texto}")
 
         opcao = ler_opcao_numerica("Opção: ", 0, len(lista_proteinas))
         if opcao == 0:
             break
         escolhidas.append(lista_proteinas[opcao - 1])
-        print(f"-> Adicionado: {lista_proteinas[opcao - 1]}")
+        print(estilizar(f"-> Adicionado: {lista_proteinas[opcao - 1]}", VERDE))
 
     return escolhidas
 
@@ -38,16 +40,16 @@ def _escolher_acompanhamentos(acompanhamentos_dia):
             continue
 
         limpar_linha()
-        print(f"ACOMPANHAMENTO — {categoria.upper()} (máx. 1)")
+        print(estilizar(f"ACOMPANHAMENTO — {categoria.upper()} (máx. 1)", AMARELO, NEGRITO))
         limpar_linha()
         for idx, item in enumerate(opcoes, start=1):
-            print(f"  {idx} - {item}")
-        print(f"  0 - Sem {categoria}")
+            print(f"  {estilizar(str(idx), CIANO)} - {item}")
+        print(f"  {estilizar('0', CIANO)} - Sem {categoria}")
 
         escolha = ler_opcao_numerica("Opção: ", 0, len(opcoes))
         if escolha > 0:
             selecionados[categoria] = opcoes[escolha - 1]
-            print(f"-> Adicionado: {opcoes[escolha - 1]}")
+            print(estilizar(f"-> Adicionado: {opcoes[escolha - 1]}", VERDE))
 
     return selecionados
 
@@ -58,25 +60,25 @@ def _escolher_bebidas(lista_bebidas, titulo, opcao_zero):
         return []
 
     limpar_linha()
-    print(f"ESCOLHA DE {titulo.upper()} (máx. 1)")
+    print(estilizar(f"ESCOLHA DE {titulo.upper()} (máx. 1)", AMARELO, NEGRITO))
     limpar_linha()
     for idx, item in enumerate(lista_bebidas, start=1):
-        print(f"  {idx} - {item}")
-    print(f"  0 - {opcao_zero}")
+        print(f"  {estilizar(str(idx), CIANO)} - {item}")
+    print(f"  {estilizar('0', CIANO)} - {opcao_zero}")
 
     opcao = ler_opcao_numerica("Opção: ", 0, len(lista_bebidas))
     if opcao == 0:
         return []
 
     escolhida = lista_bebidas[opcao - 1]
-    print(f"-> Adicionado: {escolhida}")
+    print(estilizar(f"-> Adicionado: {escolhida}", VERDE))
     return [escolhida]
 
 
 def registrar_pedido(pedidos, cardapio, modalidade):
     """Conduz o fluxo completo de criação de um pedido e imprime a comanda."""
     limpar_linha()
-    print(f"NOVO PEDIDO — {modalidade.upper()}")
+    print(estilizar(f"NOVO PEDIDO — {modalidade.upper()}", AMARELO, NEGRITO))
     limpar_linha()
 
     cliente = ler_texto_obrigatorio("Nome do cliente: ")
@@ -93,7 +95,7 @@ def registrar_pedido(pedidos, cardapio, modalidade):
     refrigerantes = _escolher_bebidas(cardapio["refrigerantes"], "Refrigerantes", "Sem refrigerante")
 
     limpar_linha()
-    observacao = input("Observação do pedido (ou ENTER para nenhuma): ").strip()
+    observacao = input(estilizar("Observação do pedido (ou ENTER para nenhuma): ", CIANO)).strip()
 
     numero_pedido = 1 if not pedidos else pedidos[-1]["numero"] + 1
     data_hora_atual = datetime.now().strftime("%d/%m/%Y às %H:%M")
@@ -113,7 +115,7 @@ def registrar_pedido(pedidos, cardapio, modalidade):
     }
 
     pedidos.append(novo_pedido)
-    print("\nPedido registrado com sucesso! Gerando comanda...")
+    print(estilizar("\nPedido registrado com sucesso! Gerando comanda...", VERDE, NEGRITO))
     imprimir_comanda(novo_pedido)
     pausar()
 
@@ -121,7 +123,7 @@ def registrar_pedido(pedidos, cardapio, modalidade):
 def reimprimir_ultima_comanda(pedidos):
     """Reimprime a última comanda registrada na memória."""
     if not pedidos:
-        print("\nNenhum pedido registrado ainda nesta sessão.")
+        print(estilizar("\nNenhum pedido registrado ainda nesta sessão.", VERMELHO))
         pausar()
         return
 
@@ -132,19 +134,22 @@ def reimprimir_ultima_comanda(pedidos):
 def _buscar_pedido_por_numero(pedidos):
     """Localiza um pedido na lista em memória pelo seu número."""
     if not pedidos:
-        print("\nNenhum pedido registrado no momento.")
+        print(estilizar("\nNenhum pedido registrado no momento.", VERMELHO))
         return None
 
-    print("\nPedidos registrados:")
+    print(estilizar("\nPedidos registrados:", CIANO, NEGRITO))
     for p in pedidos:
-        print(f"  #{p['numero']:03d} | {p['modalidade']} | {p['cliente']} | Status: {p['status']}")
+        print(
+            f"  #{p['numero']:03d} | {p['modalidade']} | {p['cliente']} | "
+            f"Status: {estilizar(p['status'], VERDE)}"
+        )
 
     num = ler_opcao_numerica("\nDigite o número do pedido: ", 1, 99999)
     for p in pedidos:
         if p["numero"] == num:
             return p
 
-    print("Pedido não encontrado.")
+    print(estilizar("Pedido não encontrado.", VERMELHO))
     return None
 
 
@@ -152,25 +157,25 @@ def gerenciar_pedidos(pedidos):
     """Submenu CRUD dos pedidos/comandas registrados na sessão."""
     while True:
         limpar_linha()
-        print("GERENCIAR PEDIDOS / COMANDAS (CRUD)")
+        print(estilizar("GERENCIAR PEDIDOS / COMANDAS (CRUD)", AMARELO, NEGRITO))
         limpar_linha()
-        print("1 - Listar todos os pedidos")
-        print("2 - Consultar / imprimir comanda específica")
-        print("3 - Alterar status ou observação de um pedido")
-        print("4 - Cancelar / excluir pedido")
-        print("0 - Voltar ao menu principal")
+        print(f"{estilizar('1', CIANO)} - Listar todos os pedidos")
+        print(f"{estilizar('2', CIANO)} - Consultar / imprimir comanda específica")
+        print(f"{estilizar('3', CIANO)} - Alterar status ou observação de um pedido")
+        print(f"{estilizar('4', CIANO)} - Cancelar / excluir pedido")
+        print(f"{estilizar('0', CIANO)} - Voltar ao menu principal")
 
         opcao = ler_opcao_numerica("Escolha uma opção: ", 0, 4)
 
         if opcao == 1:
             if not pedidos:
-                print("\nNenhum pedido registrado.")
+                print(estilizar("\nNenhum pedido registrado.", VERMELHO))
             else:
-                print("\n--- LISTA DE PEDIDOS ---")
+                print(estilizar("\n--- LISTA DE PEDIDOS ---", AMARELO, NEGRITO))
                 for p in pedidos:
                     print(
                         f"#{p['numero']:03d} | {p['modalidade']} | Cliente: {p['cliente']} "
-                        f"({p['detalhe_local']}) | Status: {p['status']}"
+                        f"({p['detalhe_local']}) | Status: {estilizar(p['status'], VERDE)}"
                     )
             pausar()
 
@@ -183,7 +188,7 @@ def gerenciar_pedidos(pedidos):
         elif opcao == 3:
             pedido = _buscar_pedido_por_numero(pedidos)
             if pedido:
-                print("\nO que deseja alterar?")
+                print(estilizar("\nO que deseja alterar?", CIANO, NEGRITO))
                 print("1 - Status (Em preparo / Pronto / Entregue)")
                 print("2 - Observação")
                 sub = ler_opcao_numerica("Opção: ", 1, 2)
@@ -192,17 +197,17 @@ def gerenciar_pedidos(pedidos):
                     st = ler_opcao_numerica("Novo status: ", 1, 3)
                     status_map = {1: "Em preparo", 2: "Pronto", 3: "Entregue"}
                     pedido["status"] = status_map[st]
-                    print("Status atualizado com sucesso!")
+                    print(estilizar("Status atualizado com sucesso!", VERDE))
                 else:
-                    pedido["observacao"] = input("Nova observação: ").strip()
-                    print("Observação atualizada com sucesso!")
+                    pedido["observacao"] = input(estilizar("Nova observação: ", CIANO)).strip()
+                    print(estilizar("Observação atualizada com sucesso!", VERDE))
             pausar()
 
         elif opcao == 4:
             pedido = _buscar_pedido_por_numero(pedidos)
             if pedido:
                 pedidos.remove(pedido)
-                print(f"Pedido #{pedido['numero']:03d} removido com sucesso!")
+                print(estilizar(f"Pedido #{pedido['numero']:03d} removido com sucesso!", VERDE))
             pausar()
 
         elif opcao == 0:
@@ -212,11 +217,11 @@ def gerenciar_pedidos(pedidos):
 def exibir_resumo_dia(pedidos):
     """Exibe métricas resumidas dos pedidos registrados na sessão."""
     limpar_linha()
-    print("RESUMO DO DIA — CASA SERTANEJA")
+    print(estilizar("RESUMO DO DIA — CASA SERTANEJA", AMARELO, NEGRITO))
     limpar_linha()
 
     total = len(pedidos)
-    print(f"Total de pedidos registrados: {total}")
+    print(f"{estilizar('Total de pedidos registrados:', CIANO)} {estilizar(str(total), VERDE, NEGRITO)}")
 
     if total == 0:
         pausar()
@@ -231,11 +236,11 @@ def exibir_resumo_dia(pedidos):
         for prot in p["proteinas"]:
             contagem_proteinas[prot] = contagem_proteinas.get(prot, 0) + 1
 
-    print("\nPor modalidade:")
+    print(estilizar("\nPor modalidade:", CIANO, NEGRITO))
     for mod, qtd in contagem_modalidade.items():
         print(f"  - {mod}: {qtd}")
 
-    print("\nProteínas mais pedidas:")
+    print(estilizar("\nProteínas mais pedidas:", CIANO, NEGRITO))
     if not contagem_proteinas:
         print("  - Nenhuma proteína pedida ainda.")
     else:

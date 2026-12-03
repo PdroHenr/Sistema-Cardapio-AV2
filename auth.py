@@ -1,48 +1,43 @@
-SENHA_ADMIN = "12345"
+import os
+import sys
+
+RESET = "\033[0m"
+NEGRITO = "\033[1m"
+DIM = "\033[2m"
+
+VERMELHO = "\033[91m"
+VERDE = "\033[92m"
+AMARELO = "\033[93m"
+AZUL = "\033[94m"
+CIANO = "\033[96m"
+BRANCO = "\033[97m"
 
 
-def limpar_linha():
-    print("=" * 45)
+def _habilitar_ansi_windows():
+    """Ativa sequências de escape ANSI no terminal do Windows quando suportado."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
+        mode = ctypes.c_ulong()
+        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            # ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
+            kernel32.SetConsoleMode(handle, mode.value | 0x0004)
+    except Exception:
+        pass
 
 
-def pausar():
-    input("\nPressione ENTER para continuar...")
+_habilitar_ansi_windows()
 
 
-def ler_opcao_numerica(mensagem, minimo, maximo):
-    """Lê um número inteiro dentro de um intervalo válido sem quebrar o terminal."""
-    while True:
-        valor = input(mensagem).strip()
-        if valor.isdigit():
-            numero = int(valor)
-            if minimo <= numero <= maximo:
-                return numero
-        print(f"Opção inválida! Digite um número entre {minimo} e {maximo}.")
-
-
-def ler_texto_obrigatorio(mensagem):
-    """Garante que o usuário não deixe campos obrigatórios em branco."""
-    while True:
-        texto = input(mensagem).strip()
-        if texto:
-            return texto
-        print("Este campo é obrigatório. Por favor, preencha.")
-
-
-def verificar_senha_admin():
-    """Solicita e valida a senha administrativa (12345) com até 3 tentativas."""
-    limpar_linha()
-    print("ÁREA RESTRITA — ACESSO ADMINISTRATIVO")
-    limpar_linha()
-
-    for tentativa in range(1, 4):
-        senha = input("Digite a senha de administrador: ").strip()
-        if senha == SENHA_ADMIN:
-            print("Acesso liberado!")
-            return True
-        restantes = 3 - tentativa
-        if restantes > 0:
-            print(f"Senha incorreta! Você ainda tem {restantes} tentativa(s).")
-
-    print("Número máximo de tentativas excedido. Retornando ao menu principal...")
-    return False
+def estilizar(texto, *estilos):
+    """Aplica códigos ANSI a um texto mantendo a saída limpa se stdout não for TTY."""
+    if not estilos:
+        return texto
+    if not sys.stdout.isatty():
+        return texto
+    prefixo = "".join(estilos)
+    return f"{prefixo}{texto}{RESET}"
