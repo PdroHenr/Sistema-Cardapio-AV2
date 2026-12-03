@@ -1,43 +1,70 @@
-import os
-import sys
+from cores import AMARELO, CIANO, DIM, NEGRITO, VERDE, VERMELHO, estilizar
 
-RESET = "\033[0m"
-NEGRITO = "\033[1m"
-DIM = "\033[2m"
-
-VERMELHO = "\033[91m"
-VERDE = "\033[92m"
-AMARELO = "\033[93m"
-AZUL = "\033[94m"
-CIANO = "\033[96m"
-BRANCO = "\033[97m"
+SENHA_ADMIN = "12345"
 
 
-def _habilitar_ansi_windows():
-    """Ativa sequências de escape ANSI no terminal do Windows quando suportado."""
-    if os.name != "nt":
-        return
-    try:
-        import ctypes
-
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
-        mode = ctypes.c_ulong()
-        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
-            # ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
-            kernel32.SetConsoleMode(handle, mode.value | 0x0004)
-    except Exception:
-        pass
+def limpar_linha():
+    print(estilizar("=" * 45, AMARELO))
 
 
-_habilitar_ansi_windows()
+def pausar():
+    input(estilizar("\nPressione ENTER para continuar...", DIM))
 
 
-def estilizar(texto, *estilos):
-    """Aplica códigos ANSI a um texto mantendo a saída limpa se stdout não for TTY."""
-    if not estilos:
-        return texto
-    if not sys.stdout.isatty():
-        return texto
-    prefixo = "".join(estilos)
-    return f"{prefixo}{texto}{RESET}"
+def ler_opcao_numerica(mensagem, minimo, maximo):
+    """Lê um número inteiro dentro de um intervalo válido sem quebrar o terminal."""
+    while True:
+        valor = input(estilizar(mensagem, CIANO)).strip()
+        if valor.isdigit():
+            numero = int(valor)
+            if minimo <= numero <= maximo:
+                return numero
+        print(
+            estilizar(
+                f"Opção inválida! Digite um número entre {minimo} e {maximo}.",
+                VERMELHO,
+            )
+        )
+
+
+def ler_texto_obrigatorio(mensagem):
+    """Garante que o usuário não deixe campos obrigatórios em branco."""
+    while True:
+        texto = input(estilizar(mensagem, CIANO)).strip()
+        if texto:
+            return texto
+        print(
+            estilizar(
+                "Este campo é obrigatório. Por favor, preencha.",
+                VERMELHO,
+            )
+        )
+
+
+def verificar_senha_admin():
+    """Solicita e valida a senha administrativa (12345) com até 3 tentativas."""
+    limpar_linha()
+    print(estilizar("ÁREA RESTRITA — ACESSO ADMINISTRATIVO", AMARELO, NEGRITO))
+    limpar_linha()
+
+    for tentativa in range(1, 4):
+        senha = input(estilizar("Digite a senha de administrador: ", CIANO)).strip()
+        if senha == SENHA_ADMIN:
+            print(estilizar("Acesso liberado!", VERDE, NEGRITO))
+            return True
+        restantes = 3 - tentativa
+        if restantes > 0:
+            print(
+                estilizar(
+                    f"Senha incorreta! Você ainda tem {restantes} tentativa(s).",
+                    VERMELHO,
+                )
+            )
+
+    print(
+        estilizar(
+            "Número máximo de tentativas excedido. Retornando ao menu principal...",
+            VERMELHO,
+        )
+    )
+    return False
