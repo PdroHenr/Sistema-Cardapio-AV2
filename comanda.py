@@ -1,9 +1,15 @@
+from datetime import datetime
+
+
 def imprimir_comanda(pedido):
     """Exibe a comanda formatada do pedido diretamente no terminal."""
+    data_hora = pedido.get("data_hora") or datetime.now().strftime("%d/%m/%Y às %H:%M")
+
     print("\n" + "=" * 48)
     print("        CASA SERTANEJA — COMANDA DE PEDIDO")
     print("=" * 48)
     print(f"Pedido Nº : #{pedido['numero']:03d}")
+    print(f"Data/Hora : {data_hora}")
     print(f"Modalidade: {pedido['modalidade']}")
     print(f"Cliente   : {pedido['cliente']}")
 
